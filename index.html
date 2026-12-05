@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mateo SAT Training</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SAT Training">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's training log — short, direct, encouraging, never cute.
+   IDEA: a runner's training log: today's workout, the streak, the race-day target.
+   PICTURE: the big "today" card with one Start button; in session, the question card is the picture.
+   COLOUR and TYPE: ice ground, ink text, one hot pink for actions and the target; Space Grotesk + Inter.
+   LAYOUT: one calm column on the phone; dashboard in wrapping grids on the Chromebook. */
+:root{color-scheme:light dark;--bg:light-dark(#eef7fa,#06222e);--card:light-dark(#ffffff,#0d3140);--ink:light-dark(#06222e,#e6f3f7);--mute:light-dark(#4b6772,#93b3bf);--line:light-dark(#cfe3ea,#1d4656);--hot:#ff2e7e;--hotink:#fff;--ok:light-dark(#0b7a55,#3fd39b);--bad:light-dark(#c2264f,#ff7aa2);--soft:light-dark(#dff1f7,#103a4b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,6vw,40px);text-wrap:balance}h2{font-size:22px}h3{font-size:17px}
+.wrap{max-width:980px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.top nav{display:flex;gap:6px}
+.top nav a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:600;font-size:14px}
+.top nav a.on{background:var(--ink);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.today{padding:26px;display:grid;gap:14px}
+.today .kind{font-weight:600;color:var(--hot)}
+.btn{appearance:none;border:0;border-radius:14px;padding:14px 22px;font:600 17px Inter,sans-serif;cursor:pointer;min-height:48px;background:var(--hot);color:var(--hotink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.choice:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:14px}
+.big{font-size:clamp(34px,8vw,48px);font-weight:700}
+.mute{color:var(--mute);font-size:14px}
+.bar{height:12px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hot);border-radius:99px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
+.day{border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;background:var(--soft);line-height:1.25}
+.day b{display:block;font-size:13px}.day.done{background:var(--ink);color:var(--bg)}.day.now{outline:2px solid var(--hot)}
+.q{display:grid;gap:14px}
+.qhead{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.stem{font-size:18px;white-space:pre-line}
+.choices{display:grid;gap:10px}
+.choice{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 16px Inter,sans-serif;cursor:pointer;min-height:52px}
+.choice .l{font-family:"Space Grotesk";font-weight:700;flex:none;width:24px}
+.choice.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.choice.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.ex{background:var(--soft);border-radius:14px;padding:14px 16px}
+.reasons{display:flex;flex-wrap:wrap;gap:8px}
+.reasons button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 14px;font:500 15px Inter;cursor:pointer;min-height:44px}
+.reasons button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prog{height:6px;background:var(--soft);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ink)}
+.lesson{display:grid;gap:12px}.lesson p{margin:0}
+.tip{border-left:4px solid var(--hot);padding:6px 12px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}td.r,th.r{text-align:right}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal div{aspect-ratio:1;border-radius:6px;background:var(--soft);font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.cal .g1{background:color-mix(in srgb,var(--ok) 45%,var(--soft));color:var(--ink)}.cal .g2{background:var(--ok);color:#fff}.cal .miss{background:color-mix(in srgb,var(--bad) 30%,var(--soft));color:var(--ink)}.cal .fut{opacity:.35}
+.hbar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.lvl{display:inline-flex;gap:3px}.lvl i{width:10px;height:10px;border-radius:3px;background:var(--line)}.lvl i.f{background:var(--hot)}
+.banner{background:color-mix(in srgb,var(--hot) 14%,var(--card));border:1px solid var(--hot);border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:15px}
+form.add{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:10px}
+form.add label{display:grid;font-size:13px;color:var(--mute);gap:4px}
+form.add input{font:16px Inter;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:8.5em}
+.timer{font-family:"Space Grotesk";font-weight:700}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.today{padding:20px}.stem{font-size:17px}.hbar{grid-template-columns:7em minmax(0,1fr) 2.6em}}
+@media(prefers-reduced-motion:no-preference){.card.pop{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.4}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h2>Mateo · SAT training</h2>
+    <nav><a href="#today" id="navToday">Today</a><a href="#plan" id="navPlan">Plan</a><a href="#coach" id="navCoach">Dashboard</a></nav>
+  </header>
+  <div id="banner"></div>
+  <main id="app"><p class="mute">Loading your training plan…</p></main>
+</div>
+<script>
+{
+/* ---------- constants ---------- */
+const NAME="Mateo";
+const BASE={rw:520,math:480,total:1000,date:"Oct 2026 PSAT/NMSQT"};
+const TARGETS=[{label:"Bluebook test · Sat Feb 27, 2027",score:1100,floor:1060},{label:"Bluebook test · Sat Apr 17, 2027",score:1140,floor:null},{label:"Bluebook test · Sat May 29, 2027",score:1180,floor:1130},{label:"Bluebook test · Sat Aug 14, 2027",score:1260,floor:1220},{label:"Bluebook test · Sat Sep 25, 2027",score:1300,floor:null},{label:"Oct 2027 PSAT/NMSQT",score:1300,floor:null},{label:"SAT, junior/senior year",score:1500,floor:null}];
+const LAUNCH="2026-12-05";
+const SK={
+ lin_eq:{name:"Linear equations",sec:"Math",dom:"Algebra",band:"470–540"},
+ slope:{name:"Slope & linear functions",sec:"Math",dom:"Algebra",band:"470–540"},
+ systems:{name:"Systems of equations",sec:"Math",dom:"Algebra",band:"470–540"},
+ percent:{name:"Percents, rates & ratios",sec:"Math",dom:"Problem-Solving & Data",band:"470–540"},
+ geometry:{name:"Geometry & trig basics",sec:"Math",dom:"Geometry & Trig",band:"370–410"},
+ functions:{name:"Functions & quadratics",sec:"Math",dom:"Advanced Math",band:"420–460"},
+ boundaries:{name:"Sentence boundaries",sec:"R&W",dom:"Standard English Conventions",band:"490–540"},
+ agreement:{name:"Agreement & pronouns",sec:"R&W",dom:"Standard English Conventions",band:"490–540"},
+ tense_mod:{name:"Verb tense & modifiers",sec:"R&W",dom:"Standard English Conventions",band:"490–540"},
+ transitions:{name:"Transitions",sec:"R&W",dom:"Expression of Ideas",band:"490–540"},
+ words:{name:"Words in context",sec:"R&W",dom:"Craft & Structure",band:"490–540"},
+ info:{name:"Main idea & evidence",sec:"R&W",dom:"Information & Ideas",band:"490–540"}
+};
+// Units are mastered in order; a unit is mastered when its skill reaches level 2 (two sessions at 80%+).
+const UNITS={math:["lin_eq","slope","systems","percent","geometry","functions"],rw:["boundaries","agreement","tense_mod","transitions"]};
+const API="__API_URL__",KEY="PdkNjA0NaClQcwOXt_JRf6VZ";
+const REASONS=[["know","Didn't know it"],["careless","Careless"],["misread","Misread"],["time","Ran out of time"]];
+const DESMOS="https://www.desmos.com/calculator";
+
+/* ---------- helpers ---------- */
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=n=>n<0?"−"+Math.abs(n):String(n);
+const P=n=>n<0?"("+N(n)+")":String(n);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function lin(terms){let s="";for(const [c,v] of terms){if(c===0)continue;const a=Math.abs(c);const body=v?(a===1?v:a+v):String(a);s+=s===""?(c<0?"−":"")+body:(c<0?" − ":" + ")+body}return s||"0"}
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>dkey(new Date());
+function unitIdx(t){return Math.min((ST.unit&&ST.unit[t])||0,UNITS[t].length)}
+function focusSkill(t){const i=unitIdx(t);return i<UNITS[t].length?UNITS[t][i]:null}
+function unlocked(){return{math:UNITS.math.slice(0,unitIdx("math")+1).concat(UNITS.math.length<=unitIdx("math")?UNITS.math:[]),rw:UNITS.rw.slice(0,unitIdx("rw")+1).concat(["words","info"])}}
+function unitLabel(t){const f=focusSkill(t);return f?`Unit ${unitIdx(t)+1} of ${UNITS[t].length}: ${SK[f].name}`:"All units mastered: mixed practice"}
+function mondayOf(d){const m=new Date(d.getFullYear(),d.getMonth(),d.getDate());m.setDate(m.getDate()-((m.getDay()+6)%7));return m}
+function dayType(d=new Date()){return["review","math","rw","math","rw","math","timed"][d.getDay()]}
+let uid=0;
+function mk(skill,level,stem,correct,wrongs,ex,tip){
+ const fmt=v=>typeof v==="number"?N(v):String(v);
+ const c=fmt(correct),set=[c];
+ for(const w of wrongs){const s=fmt(w);if(!set.includes(s))set.push(s);if(set.length===4)break}
+ const num=typeof correct==="number"?correct:(/^−?\d+$/.test(c)?Number(c.replace("−","-")):null);
+ let k=1;while(set.length<4){const pm=/^(\d+)π$/.exec(c),dk=(k%2?Math.ceil(k/2):-Math.ceil(k/2));const s=num!==null?N(num+dk):pm?(Math.max(1,+pm[1]+dk*2))+"π":c+" ("+k+")";if(!set.includes(s))set.push(s);k++}
+ const ch=shuffle(set);
+ return{id:skill+"-g"+Date.now().toString(36)+(uid++),skill,level,stem,choices:ch,ans:ch.indexOf(c),ex,tip:tip||""};
+}
+
+/* ---------- math generators (answers computed, so always correct) ---------- */
+const G={
+ lin_eq(L){
+  if(L===1&&Math.random()<.5){const f=pick([20,25,30,40,50]),r=pick([15,20,25,35]),m=R(2,9),T=f+r*m;
+   return mk("lin_eq",1,`A gym charges a $${f} sign-up fee plus $${r} per month. Ana has paid $${T} in total. For how many months has she been a member?`,m,[Math.round(T/r),m+1,Math.round((T+f)/r)],`Write it as an equation: ${f} + ${r}m = ${T}. Subtract ${f}: ${r}m = ${T-f}. Divide by ${r}: m = ${m}.`)}
+  if(L===2&&Math.random()<.4){const a=R(2,6),b=R(1,9),t=R(1,8),c=b+t,x=a*t;
+   return mk("lin_eq",2,`If x/${a} + ${b} = ${c}, what is the value of x?`,x,[t,a*c,x+a],`Subtract ${b}: x/${a} = ${t}. Multiply both sides by ${a}: x = ${x}.`)}
+  if(L===1){const x=R(2,12),a=R(2,9),b=R(1,20),c=a*x+b;
+   return mk("lin_eq",1,`If ${a}x + ${b} = ${c}, what is the value of x?`,x,[c-b,x+1,Math.round(c/a)+2],`Subtract ${b} from both sides: ${a}x = ${c-b}. Divide both sides by ${a}: x = ${x}.`)}
+  if(L===2){const x=pick([-5,-4,-3,-2,2,3,4,5,6,7,8]),a=R(2,6),b=R(1,7);let c=R(1,9);while(c===a)c=R(1,9);const d=a*(x+b)-c*x;const rhs=lin([[c,"x"],[d,""]]);
+   return mk("lin_eq",2,`${a}(x + ${b}) = ${rhs}\n\nWhat is the value of x?`,x,[-x,x+2,x-3],`Distribute: ${a}x + ${a*b} = ${rhs}. Move the x terms to one side and the numbers to the other: ${lin([[a-c,"x"]])} = ${N(d-a*b)}. Divide: x = ${N(x)}.`,`Desmos check: graph y = ${a}(x + ${b}) and y = ${rhs}. The x-value where they cross is the answer.`)}
+  const a=R(2,5),b=R(1,9),x=R(1,8),v=a*x+b,k=R(2,4);
+  return mk("lin_eq",3,`If ${a}x + ${b} = ${v}, what is the value of ${k*a}x + ${k*b}?`,k*v,[x,v,k*(v-b)],`Shortcut: ${k*a}x + ${k*b} = ${k}(${a}x + ${b}) = ${k} × ${v} = ${k*v}. You never need to find x.`,"SAT loves this trick: look for an expression that is a multiple of the one you already know.")
+ },
+ slope(L){
+  if(L===1&&Math.random()<.5){const a=pick([2,3,4]),m=pick([-4,-3,-2,-1,1,2,3,4]),b=R(-6,6);
+   return mk("slope",1,`What is the slope of the line ${a}y = ${lin([[a*m,"x"],[a*b,""]])}?`,m,[a*m,b,-m],`Get y alone by dividing everything by ${a}: y = ${lin([[m,"x"],[b,""]])}. In y = mx + b, the slope is m = ${N(m)}.`)}
+  if(L===1){const m=pick([-5,-4,-3,-2,-1,1,2,3,4,5]),x1=R(-5,5),y1=R(-6,6),k=R(1,4),x2=x1+k,y2=y1+m*k;
+   return mk("slope",1,`What is the slope of the line that passes through the points (${N(x1)}, ${N(y1)}) and (${N(x2)}, ${N(y2)})?`,N(m),[N(-m),(m<0?"−":"")+"1/"+Math.abs(m),N(m+(m>0?1:-1))],`Slope = change in y ÷ change in x = (${N(y2)} − ${P(y1)}) ÷ (${N(x2)} − ${P(x1)}) = ${N(m*k)} ÷ ${k} = ${N(m)}.`)}
+  if(L===2){const job=pick(["plumber","dog walker","tutor","electrician","DJ"]),f=pick([25,30,40,45,50,60,75]);const r=pick([15,20,35,55,65]);
+   return mk("slope",2,`${/^[aeiou]/.test(job)?"An":"A"} ${job} charges a $${f} flat fee plus $${r} per hour. Which equation gives the total charge C, in dollars, for h hours of work?`,`C = ${r}h + ${f}`,[`C = ${f}h + ${r}`,`C = ${r+f}h`,`C = ${r}(h + ${f})`],`The per-hour rate is what multiplies h (the slope, ${r}). The one-time fee is the starting value (the y-intercept, ${f}). So C = ${r}h + ${f}.`)}
+  const m=pick([-4,-3,-2,-1,1,2,3,4]),b=R(-9,9),a=R(-3,2),c=a+R(1,4),p=m*a+b,q=m*c+b;
+  return mk("slope",3,`For the linear function f, f(${N(a)}) = ${N(p)} and f(${N(c)}) = ${N(q)}. What is the y-intercept of the graph of y = f(x)?`,b,[m,p,b+m,-b],`Slope = (${N(q)} − ${P(p)}) ÷ (${N(c)} − ${P(a)}) = ${N(m)}. The y-intercept is f(0): b = f(${N(a)}) − slope × ${P(a)} = ${N(p)} − ${P(m)} × ${P(a)} = ${N(b)}.`)
+ },
+ systems(L){
+  if(L===1&&Math.random()<.5){const A=pick([12,15,20]),S=pick([5,6,8]),a=R(3,15),st=R(3,15),n=a+st,T=A*a+S*st;
+   return mk("systems",1,`A school sold ${n} tickets to a play. Adult tickets cost $${A} and student tickets cost $${S}. The school collected $${T}. How many adult tickets were sold?`,a,[st,Math.round(T/A),a+2],`Let a = adult tickets, so students = ${n} − a. Then ${A}a + ${S}(${n} − a) = ${T} → ${A-S}a = ${T-S*n} → a = ${a}. Or in Desmos: graph a + s = ${n} and ${A}a + ${S}s = ${T} and read the intersection.`)}
+  if(L===1){const x=R(2,12);let y=R(1,11);if(y===x)y=x===1?2:x-1;
+   return mk("systems",1,`x + y = ${x+y}\nx − y = ${N(x-y)}\n\nWhat is the value of x?`,x,[y,x+y,x+1],`Add the two equations. The y's cancel: 2x = ${2*x}, so x = ${x}.`)}
+  if(L===2){let x,y,a,b,c,d;do{x=R(-4,6);y=R(-4,6);a=R(1,5);b=pick([1,-1])*R(1,5);c=R(1,5);d=pick([1,-1])*R(1,5)}while(a*d-b*c===0||x===y);
+   const e=a*x+b*y,f=c*x+d*y;
+   return mk("systems",2,`${lin([[a,"x"],[b,"y"]])} = ${N(e)}\n${lin([[c,"x"],[d,"y"]])} = ${N(f)}\n\nWhat is the value of x?`,x,[y,-x,x+y],`The solution is (${N(x)}, ${N(y)}). Check: ${a}(${N(x)}) + ${P(b)}(${N(y)}) = ${N(e)} ✓ and ${c}(${N(x)}) + ${P(d)}(${N(y)}) = ${N(f)} ✓.`,"Fastest way: type both equations into Desmos and tap the point where the lines cross.")}
+  const a=R(1,6),b=R(1,6),c=R(2,9),m=pick([2,3]),d=m*c+R(1,5);
+  return mk("systems",3,`In the system below, k is a constant.\n${lin([[a,"x"],[b,"y"]])} = ${c}\n${lin([[m*a,"x"]])} + ky = ${d}\n\nFor what value of k does the system have no solution?`,m*b,[b,-m*b,m*b+1],`No solution means parallel lines: same slope, different intercept. The x-coefficient went from ${a} to ${m*a} (×${m}), so y's must too: k = ${m} × ${b} = ${m*b}. The constants (${m*c} vs ${d}) differ, so the lines are not identical.`)
+ },
+ percent(L){
+  if(L===1&&Math.random()<.5){const p=pick([5,10,15,20,25,40,60,75]),y=R(2,10)*20,x=p*y/100;
+   return mk("percent",1,`${x} is what percent of ${y}?`,`${p}%`,[`${p*2}%`,`${p+10}%`,`${100-p}%`,`${p+5}%`],`Percent = part ÷ whole × 100 = ${x} ÷ ${y} × 100 = ${p}%.`)}
+  if(L===1){const p=pick([5,10,15,20,25,30,40,60,75]),n=R(2,15)*20,a=p*n/100;
+   return mk("percent",1,`What is ${p}% of ${n}?`,a,[p*n/10,n-a,a+p],`${p}% means ${p}/100 = ${p/100}. Multiply: ${p/100} × ${n} = ${a}.`)}
+  if(L===2){const P0=R(2,9)*100,a=pick([10,20,30,40,50]),b=pick([10,20,30,40,50]),mid=P0*(100+a)/100,fin=P0*(100+a)*(100-b)/10000;
+   return mk("percent",2,`A store raises the price of a $${P0} bike by ${a}%. Later, it lowers the new price by ${b}%. What is the final price, in dollars?`,fin,[P0*(100+a-b)/100,P0,mid],`After the increase: ${P0} × ${(100+a)/100} = ${mid}. After the decrease: ${mid} × ${(100-b)/100} = ${fin}. Percent changes don't just add up — the second one applies to the new price.`)}
+  const r=R(35,70),t=R(2,5);let T=R(6,12);const d=r*t;
+  return mk("percent",3,`A car travels ${d} miles in ${t} hours. At the same rate, how many miles will it travel in ${T} hours?`,r*T,[d*T,r*T+r,d+T],`Rate = ${d} ÷ ${t} = ${r} miles per hour. Distance = ${r} × ${T} = ${r*T} miles.`)
+ },
+ geometry(L){
+  if(L===1&&Math.random()<.34){const l=R(5,15);let w=R(2,9);if(w===l)w=l-2;
+   return mk("geometry",1,`A rectangle has a length of ${l} and a width of ${w}. What is its perimeter?`,2*(l+w),[l*w,l+w,2*l+w],`Perimeter = add all four sides = 2 × (${l} + ${w}) = ${2*(l+w)}. (Area would be ${l} × ${w} = ${l*w} — don't mix them up.)`)}
+  if(L===1){if(Math.random()<.5){const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]),k=R(1,3),A=a*k,B=b*k,C=c*k;
+    return mk("geometry",1,`A right triangle has legs of length ${A} and ${B}. What is the length of the hypotenuse?`,C,[A+B,C+2,B+1],`Pythagorean theorem: a² + b² = c². ${A}² + ${B}² = ${A*A} + ${B*B} = ${C*C}, so c = ${C}.`,"This formula is on the reference sheet inside Bluebook — open it any time during the test.")}
+   let x=R(25,85),y=R(25,85);while(x+y>165)y=R(25,60);
+   return mk("geometry",1,`Two angles of a triangle measure ${x}° and ${y}°. What is the measure, in degrees, of the third angle?`,180-x-y,[x+y,360-x-y,190-x-y],`The angles of any triangle add to 180°. 180 − ${x} − ${y} = ${180-x-y}.`)}
+  if(L===2){const r=pick([3,5,6,7,8,9]);if(Math.random()<.5)return mk("geometry",2,`A circle has a radius of ${r}. What is the area of the circle?`,`${r*r}π`,[`${2*r}π`,`${r}π`,`${2*r*r}π`],`Area = πr² = π × ${r}² = ${r*r}π.`,"Area uses r² (πr²). Circumference uses 2πr. Both are on the reference sheet.");
+   return mk("geometry",2,`A circle has a radius of ${r}. What is the circumference of the circle?`,`${2*r}π`,[`${r*r}π`,`${r}π`,`${4*r}π`],`Circumference = 2πr = 2 × π × ${r} = ${2*r}π.`,"Circumference uses 2πr. Area uses πr².")}
+  if(Math.random()<.5){const r=R(3,6),h=R(3,10);return mk("geometry",3,`A right circular cylinder has a radius of ${r} and a height of ${h}. What is its volume?`,`${r*r*h}π`,[`${2*r*h}π`,`${r*h}π`,`${r*r*h}`],`Volume = πr²h = π × ${r*r} × ${h} = ${r*r*h}π.`,"Cylinder volume (πr²h) is on the reference sheet.")}
+  const s=R(2,9);return mk("geometry",3,`In a 30°-60°-90° triangle, the side opposite the 30° angle has length ${s}. What is the length of the side opposite the 60° angle?`,`${s}√3`,[`${2*s}`,`${s}√2`,`${2*s}√3`],`In a 30-60-90 triangle the sides are x, x√3, 2x. Short side x = ${s}, so the side opposite 60° is ${s}√3 (the hypotenuse is ${2*s}).`,"The 30-60-90 and 45-45-90 side patterns are on the reference sheet.")
+ },
+ functions(L){
+  if(L===1&&Math.random()<.5){const a=R(2,6),b=R(-9,9),k=R(-4,6),v=a*k+b;
+   return mk("functions",1,`The function f is defined by f(x) = ${lin([[a,"x"],[b,""]])}. If f(k) = ${N(v)}, what is the value of k?`,k,[v,a*v+b,k+1],`f(k) = ${a}k ${b<0?"− "+Math.abs(b):"+ "+b} = ${N(v)}. Solve: ${a}k = ${N(v-b)}, so k = ${N(k)}. Careful: f(k) is the output; k is the input.`)}
+  if(L===1){const a=R(1,4),b=R(-9,9),k=pick([-4,-3,-2,2,3,4]);
+   return mk("functions",1,`The function f is defined by f(x) = ${lin([[a,"x²"],[b,""]])}. What is the value of f(${N(k)})?`,a*k*k+b,[(a*k)**2+b,2*a*k+b,-(a*k*k)+b],`Replace x with ${N(k)}: f(${N(k)}) = ${a===1?"":a+"×"}${P(k)}² ${b<0?"− "+Math.abs(b):"+ "+b} = ${a===1?"":a+"×"}${k*k} ${b<0?"− "+Math.abs(b):"+ "+b} = ${N(a*k*k+b)}. Square first, then multiply — and a negative squared is positive.`)}
+  if(L===2){let r1,r2;do{r1=pick([-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7]);r2=pick([-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7])}while(r1===r2);
+   const eq=lin([[1,"x²"],[-(r1+r2),"x"],[r1*r2,""]]);
+   return mk("functions",2,`What is the sum of the solutions to ${eq} = 0?`,r1+r2,[r1*r2,-(r1+r2),Math.max(r1,r2)],`Factor: (${lin([[1,"x"],[-r1,""]])})(${lin([[1,"x"],[-r2,""]])}) = 0, so x = ${N(r1)} or x = ${N(r2)}. Sum = ${N(r1+r2)}.`,`Desmos: graph y = ${eq} and tap the two x-intercepts.`)}
+  const h=R(-5,5),k=R(-9,9),eq=lin([[1,"x²"],[-2*h,"x"],[h*h+k,""]]);
+  return mk("functions",3,`What is the minimum value of y = ${eq}?`,k,[h,h*h+k,-k],`Complete the square: y = (${lin([[1,"x"],[-h,""]])})² ${k<0?"− "+Math.abs(k):"+ "+k}. A square is never less than 0, so the smallest y is ${N(k)}, at x = ${N(h)}.`,`Desmos: graph it and tap the lowest point — the vertex (${N(h)}, ${N(k)}).`)
+ }
+};
+
+/* ---------- Reading & Writing bank (original items; first choice listed is correct, shuffled at run time) ---------- */
+const RWQ="Which choice completes the text so that it conforms to the conventions of Standard English?";
+const RWT="Which choice completes the text with the most logical transition?";
+const RWW="Which choice completes the text with the most logical and precise word or phrase?";
+const BANK=[
+["boundaries",1,"The city's new library opened in March______ a week, more than 2,000 residents had signed up for cards.",["; within",", within"," within",", within,"],"Both halves are complete sentences. A semicolon can join two complete sentences; a comma alone cannot (that's a comma splice)."],
+["boundaries",1,"Honeybees communicate through a movement called the waggle dance______ angle of the dance shows other bees the direction of a food source.",[". The",", the"," the","; and the"],"Two complete sentences need a period (or semicolon). A comma alone creates a comma splice, and \"; and\" is never correct."],
+["boundaries",1,"The recipe calls for only three ingredients______ flour, water, and salt.",[":",";",", and"," that"],"A colon introduces a list after a complete sentence. A semicolon would need a complete sentence after it."],
+["boundaries",1,"Volunteers planted 300 trees along the river______ shade is expected to lower water temperatures for fish.",["; the",", the"," the",": and the"],"Two complete sentences: join them with a semicolon. A comma alone is a comma splice."],
+["boundaries",2,"Engineer Tomás Reyes designed the bridge to flex slightly in high winds______ a rigid structure, he explained, would be more likely to crack.",[";",","," that","(no punctuation)"],"Both parts are complete sentences, so a semicolon is needed."],
+["boundaries",2,"The museum's oldest artifact, a clay tablet roughly 4,000 years old______ is kept in a sealed, humidity-controlled case.",[",",";","(no punctuation)","—"],"The phrase \"a clay tablet roughly 4,000 years old\" opens with a comma, so it must close with a comma too. Matching pairs: comma–comma or dash–dash."],
+["boundaries",2,"Some desert plants store water in thick, waxy leaves______ send roots more than 20 feet underground to reach it.",["; others",", others"," others",", others,"],"Two complete sentences, no conjunction: a semicolon is required."],
+["boundaries",2,"According to the survey's authors______ the results suggest that teenagers sleep less during the school year than in summer.",[",",";",":","(no punctuation)"],"An introductory phrase (\"According to…\") is followed by a comma. Semicolons and colons need a complete sentence before them."],
+["boundaries",2,"The______ Ines Duarte wrote her first book at age nineteen.",["novelist","novelist,","novelist:","novelist;"],"\"Novelist Ines Duarte\" works like a title plus name, with no punctuation between them. A single comma would split the subject from itself."],
+["boundaries",3,"Researcher Amara Obi noticed something unusual in the data______ the birds were arriving at the lake about two weeks earlier each decade.",[":",",","(no punctuation)",", that"],"A colon can introduce an explanation of what came before (what the unusual thing was). A comma alone would be a comma splice."],
+["boundaries",3,"The team's final report concluded______ the new insulation reduced heating costs by nearly a third.",[" that"," that,",", that",": that"],"No punctuation belongs between a verb (\"concluded\") and what it concluded. Don't put a comma after \"that\" either."],
+["boundaries",3,"The tour stops in Lima, Peru______ Quito, Ecuador; and Bogotá, Colombia.",[";",",",":"," and"],"When list items already contain commas (\"Lima, Peru\"), the items are separated with semicolons — and the rest of this list already uses one."],
+["agreement",1,"The collection of rare coins ______ on display in the main hall until June.",["is","are","were","have been"],"The subject is \"collection\" (singular), not \"coins.\" Cross out the \"of…\" phrase: \"The collection is.\""],
+["agreement",1,"Each of the students in the robotics club ______ a different part of the robot.",["builds","build","are building","have built"],"\"Each\" is singular, so it takes \"builds.\" Ignore \"of the students.\""],
+["agreement",1,"When the orchestra finished ______ final piece, the audience stood and applauded.",["its","their","it's","they're"],"\"Orchestra\" is one group, so it takes the singular possessive \"its.\" \"It's\" means \"it is.\""],
+["agreement",1,"The committee will announce ______ decision on Friday.",["its","their","it's","there"],"\"Committee\" is a single group: use \"its\" (possessive, no apostrophe)."],
+["agreement",2,"The results of the experiment, which took nearly three years to complete, ______ that the new fertilizer increased crop yields.",["show","shows","has shown","is showing"],"The subject is \"results\" (plural). Skip the phrase between the commas: \"The results show.\""],
+["agreement",2,"Neither the coach nor the players ______ expecting the storm to delay the game.",["were","was","is","has been"],"With \"neither…nor,\" the verb matches the nearer subject: \"players\" is plural, so \"were.\""],
+["agreement",2,"Small companies often struggle to hire engineers because ______ cannot match the salaries offered by larger firms.",["they","it","he or she","one"],"The pronoun refers to \"companies\" (plural), so use \"they.\""],
+["agreement",2,"A list of the winners' names ______ posted outside the gym each Friday.",["is","are","were","have been"],"The subject is \"list\" (singular). \"Of the winners' names\" is just a description."],
+["agreement",2,"The geese return to the lake every spring, and ______ nests are built in the tall reeds.",["their","its","there","they're"],"\"Geese\" is plural and the nests belong to them: \"their.\""],
+["agreement",3,"Among the artifacts found at the site ______ a set of carved bone needles.",["was","were","are","have been"],"The sentence is flipped. The real subject comes after the verb: \"a set … was found.\" \"Set\" is singular."],
+["agreement",3,"The number of bike commuters in the city ______ doubled since the new lanes opened.",["has","have","were","are"],"\"The number\" is singular (\"a number of\" would be plural). \"Since\" also calls for \"has doubled.\""],
+["agreement",3,"Every one of the paintings in the exhibit ______ been restored by the museum's conservation team.",["has","have","were","are"],"\"Every one\" is singular, so use \"has.\""],
+["tense_mod",1,"Last summer, the town ______ a festival to celebrate its 200th anniversary.",["held","holds","will hold","is holding"],"\"Last summer\" signals the past: \"held.\""],
+["tense_mod",1,"By the time the rescue team arrived, the hikers ______ for nearly six hours.",["had been waiting","are waiting","will wait","wait"],"The waiting happened before another past event (the arrival), so use the past perfect: \"had been waiting.\""],
+["tense_mod",1,"The scientists hope ______ a vaccine within the next decade.",["to develop","developing","developed","develop"],"\"Hope\" is followed by \"to\" + verb: \"hope to develop.\""],
+["tense_mod",1,"Tomorrow the class ______ the science museum.",["will visit","visited","has visited","had visited"],"\"Tomorrow\" signals the future: \"will visit.\""],
+["tense_mod",2,"Since 2015, the researchers ______ more than 400 species of moths in the region.",["have recorded","recorded","will record","records"],"\"Since 2015\" means from the past up to now: present perfect, \"have recorded.\""],
+["tense_mod",2,"Walking through the forest at dawn, ______",["the photographer captured the fog rising from the valley.","the fog was captured rising from the valley by the photographer.","the photographer's camera captured the fog rising from the valley.","fog rising from the valley was captured by the photographer."],"Whoever comes right after the comma must be the one walking. Only the photographer can walk, so \"the photographer\" must come first."],
+["tense_mod",2,"Built in 1889, ______",["the tower was originally meant to stand for only twenty years.","engineers originally meant the tower to stand for only twenty years.","the original plan was for the tower to stand only twenty years.","only twenty years was how long the tower was meant to stand."],"The thing that was \"built in 1889\" must come right after the comma: the tower."],
+["tense_mod",2,"Each morning, the baker ______ the ovens before sunrise and begins mixing dough.",["lights","lit","lighting","had lit"],"Keep the verbs parallel and in the same tense: \"lights … and begins.\""],
+["tense_mod",3,"A talented violinist and a skilled painter, ______",["Mei Lin spent her weekends either practicing or sketching.","Mei Lin's weekends were spent practicing or sketching.","practicing and sketching filled Mei Lin's weekends.","the weekends were when Mei Lin practiced or sketched."],"The opening phrase describes a person, so the person (Mei Lin) must come right after the comma — not her weekends."],
+["tense_mod",3,"After reviewing the data, ______",["the analysts concluded that the trend was temporary.","the trend was judged temporary by the analysts.","the conclusion was that the trend was temporary.","a temporary trend was what the analysts concluded."],"Who reviewed the data? The analysts — so they come right after the comma."],
+["tense_mod",3,"The ancient Romans built roads that ______ so durable that some are still in use today.",["were","will be","have been being","being"],"The roads were built in the past, so describe them in the past: \"were so durable.\""],
+["tense_mod",3,"If the team had trained harder, it ______ the championship.",["might have won","might win","wins","will have won"],"\"If … had trained\" (an imagined past) pairs with \"might have won.\""],
+["transitions",1,"The new park was expected to cost $2 million. ______ the final cost was nearly twice that amount.",["However,","Similarly,","For example,","Therefore,"],"The second sentence contrasts with the expectation, so use a contrast word: \"However.\""],
+["transitions",1,"Octopuses can change the color of their skin in a fraction of a second. ______ they can change its texture, raising bumps to look like rock or coral.",["Additionally,","Nevertheless,","In contrast,","Instead,"],"The second sentence adds another ability: \"Additionally.\""],
+["transitions",1,"The bakery's sales doubled after it started selling online. ______ the owners hired three new employees.",["As a result,","However,","For instance,","Likewise,"],"Hiring happened because of the sales jump: cause → effect, \"As a result.\""],
+["transitions",1,"First, the students collected water samples from the stream. ______ they tested each sample for pollutants.",["Next,","However,","For example,","In contrast,"],"These are steps in order: \"Next.\""],
+["transitions",2,"Many people assume that deserts are always hot. ______ the Gobi Desert regularly drops below freezing in winter.",["In fact,","Similarly,","As a result,","Finally,"],"The second sentence corrects the assumption with a surprising fact: \"In fact.\""],
+["transitions",2,"Some animals hibernate to survive the winter. Bears, ______ enter a deep sleep during which their heart rate slows dramatically.",["for example,","however,","in contrast,","nevertheless,"],"Bears are an example of animals that hibernate: \"for example.\""],
+["transitions",2,"The first version of the app was slow and difficult to use. ______ the developers rebuilt it from scratch.",["Consequently,","Furthermore,","For instance,","Similarly,"],"The rebuild was a result of the problems: \"Consequently.\""],
+["transitions",2,"Solar panels produce no emissions while generating power. ______ manufacturing them requires energy and raw materials.",["That said,","Therefore,","For example,","Similarly,"],"The second sentence adds a qualification to the first: \"That said.\""],
+["transitions",3,"Early researchers believed that the cave paintings were made over a few decades. Recent dating methods, ______ show that the paintings were created over more than 10,000 years.",["however,","for example,","therefore,","likewise,"],"The new evidence contradicts the old belief: \"however.\""],
+["transitions",3,"The city expanded its bus routes into three new neighborhoods. ______ it reduced fares for students and seniors.",["Moreover,","Nevertheless,","In contrast,","Instead,"],"Both are improvements the city made; the second adds to the first: \"Moreover.\""],
+["transitions",3,"The author spent ten years researching the novel's historical setting. ______ the book's details about daily life in 1850s Havana are remarkably precise.",["Accordingly,","Regardless,","Conversely,","Previously,"],"The precise details follow from the long research: \"Accordingly\" (as a result)."],
+["transitions",3,"Most of the region's farms grow corn. A few, ______ have switched to sunflowers, which need less water.",["though,","therefore,","for instance,","similarly,"],"\"A few\" farms are the exception to \"most\": contrast, \"though.\""],
+["words",1,"The scientist's explanation was so ______ that even students with no background in chemistry could follow it.",["clear","lengthy","doubtful","hidden"],"\"Even students with no background could follow it\" means it was easy to understand: \"clear.\""],
+["words",1,"Because the bridge was ______, the city closed it until engineers could make repairs.",["unsafe","decorative","popular","recent"],"Closing it for repairs implies it was \"unsafe.\""],
+["words",1,"The hikers had to ______ their trip when a sudden storm moved in.",["cut short","extend","celebrate","repeat"],"A sudden storm would make them end the trip early: \"cut short.\""],
+["words",2,"The mayor's plan was ______: it aimed to cut traffic in half within a single year.",["ambitious","modest","outdated","vague"],"Cutting traffic in half in one year is a big goal: \"ambitious.\" The colon tells you the second part explains the word."],
+["words",2,"Though the musician's early songs were simple, her later work is far more ______, layering dozens of instruments and shifting rhythms.",["intricate","repetitive","predictable","brief"],"\"Though … simple\" sets up a contrast, and \"layering dozens of instruments\" means complex: \"intricate.\""],
+["words",2,"The historian ______ the popular legend, showing that the battle actually took place a decade later than most people believe.",["challenged","repeated","celebrated","ignored"],"Showing the legend is wrong means she \"challenged\" it."],
+["words",2,"The new evidence ______ the team's earlier hypothesis, confirming what they had suspected for years.",["supported","contradicted","replaced","questioned"],"\"Confirming what they had suspected\" means the evidence \"supported\" it."],
+["words",3,"Rather than ______ the critics' complaints, the director addressed each one directly in a public letter.",["dismissing","acknowledging","answering","studying"],"\"Rather than\" sets up the opposite of addressing each complaint: \"dismissing\" them."],
+["words",3,"The data were ______: some measurements suggested the lake was warming, while others showed no change at all.",["inconclusive","decisive","complete","alarming"],"Mixed results that don't point one way are \"inconclusive.\""],
+["words",3,"Although the treaty was signed with great fanfare, its effects proved ______, and within a year most of its terms were ignored.",["fleeting","lasting","sweeping","official"],"\"Although\" signals contrast, and \"within a year … ignored\" means short-lived: \"fleeting.\""]
+,["boundaries", 1, "The marathon started at dawn______ noon, most runners had crossed the finish line.", ["; by", ", by", " by", ": and by"], "Two complete sentences: join them with a semicolon. A comma alone is a comma splice."],
+["boundaries", 2, "Her favorite authors include Toni Morrison______ Gabriel García Márquez, and Chinua Achebe.", [",", ";", ":", "(no punctuation)"], "Items in a simple list are separated by commas."],
+["boundaries", 2, "The novel's narrator______ a retired sailor named Elias Moss, tells the story from a lighthouse.", [",", ";", ":", "—"], "\"A retired sailor named Elias Moss\" ends with a comma, so it must start with one too. Matching pairs only."],
+["boundaries", 3, "The experiment had one clear result______ plants that heard music grew no faster than plants that didn't.", [":", ",", "(no punctuation)", ", and"], "A colon introduces an explanation of what came before (the result). A comma alone would be a comma splice."],
+["info", 1, "City planners in Maplewood replaced two lanes of a busy downtown street with wider sidewalks and bike lanes. Many shop owners worried that fewer cars would mean fewer customers. A year later, foot traffic on the street had risen by 30 percent, and most shops reported higher sales than before.\n\nWhich choice best states the main idea of the text?", ["Worries that the street redesign would hurt local businesses turned out to be wrong.", "Shop owners in Maplewood prefer customers who arrive by bike.", "Removing car lanes always increases sales in downtown areas.", "City planners ignored shop owners when redesigning the street."], "The text sets up a worry (fewer customers) and then shows the opposite happened. \"Always\" in another choice goes beyond what one street shows."],
+["info", 1, "Sea otters often float on their backs and use rocks as tools, placing a rock on their chests and striking shellfish against it until the shells crack. Researchers have found that individual otters tend to keep a favorite rock, sometimes carrying it tucked in a loose fold of skin for days.\n\nWhich choice best states the main idea of the text?", ["Sea otters use rocks as tools and may keep a particular rock for repeated use.", "Sea otters cannot eat shellfish without help from other otters.", "Researchers have taught sea otters how to use rocks.", "Sea otters spend most of their time searching for rocks."], "The text covers two things: otters use rocks as tools, and they keep favorite rocks. Only the first choice covers both without adding anything."],
+["info", 1, "For years, the town library closed at 5 p.m., which made it hard for working adults to visit. After the library began staying open until 9 p.m. on weekdays, the number of adult visitors doubled within six months.\n\nWhich choice best states the main idea of the text?", ["Longer evening hours made the library easier for working adults to use.", "Most library visitors are children.", "The library cut its weekend hours to save money.", "Working adults prefer to read at home."], "Problem (early closing) → change (open until 9) → result (adult visits doubled)."],
+["info", 2, "A team of students hypothesized that plants grown under blue light would grow taller than plants grown under red light.\n\nWhich finding, if true, would most directly support the claim?", ["After four weeks, plants under blue light were on average 5 centimeters taller than plants under red light.", "Plants under red light produced more flowers than plants under blue light.", "Both groups of plants received the same amount of water each day.", "Plants under blue light and red light reached the same average height."], "The claim is about height. Only the first finding shows the blue-light plants were taller."],
+["info", 2, "Archaeologists found fishhooks and bones of deep-sea fish at a coastal site that people lived at about 40,000 years ago. Catching deep-sea fish requires boats and an understanding of open-water conditions. This evidence suggests that the people who lived at the site ______\n\nWhich choice most logically completes the text?", ["had the skills to travel and fish in open water.", "rarely ate food that came from the ocean.", "moved to the site only after farming developed nearby.", "made their fishhooks from materials found in the deep sea."], "Deep-sea fish need boats and open-water knowledge, so the people must have had those skills."],
+["info", 2, "Many people assume that mountain lakes are too cold for life in winter. However, beneath the ice, the water at the bottom of a deep lake stays near 4°C, the temperature at which water is densest. Fish and insects survive the winter there, moving slowly and using little energy.\n\nWhich choice best states the main idea of the text?", ["Deep lakes can support life in winter because the water under the ice stays relatively warm.", "Fish in mountain lakes swim to warmer rivers in winter.", "Mountain lakes freeze solid, forcing animals to hibernate.", "Insects in mountain lakes are more active in winter than in summer."], "\"However\" signals the main point: life survives because the deep water stays near 4°C."],
+["info", 2, "Monarch butterflies that hatch in late summer can live up to eight months, while monarchs that hatch in early summer live only a few weeks. The late-summer monarchs are the ones that fly thousands of kilometers south for the winter. This suggests that their longer life span ______\n\nWhich choice most logically completes the text?", ["allows them to complete the long migration.", "prevents them from migrating.", "is caused by cold winter weather in the north.", "is shared by all monarchs, whatever month they hatch."], "The long-lived monarchs are the ones that migrate, so the long life makes the long trip possible."],
+["info", 3, "A nutrition researcher claims that students who eat breakfast do better on morning tests because breakfast improves concentration.\n\nWhich finding, if true, would most directly weaken the claim?", ["Students who ate breakfast and students who skipped it did equally well on morning concentration tasks.", "Students who ate breakfast said they felt less hungry during morning classes.", "Most students in the study ate breakfast at least three days a week.", "Students who ate breakfast also did well on afternoon tests."], "The claim depends on breakfast improving concentration. If concentration is the same either way, the explanation falls apart."],
+["info", 3, "When a bakery raised the price of its sourdough loaf by a dollar, weekly sourdough sales barely changed. When it raised the price of its croissants by the same amount, croissant sales dropped by half. The owner concluded that ______\n\nWhich choice most logically completes the text?", ["customers were more willing to pay extra for sourdough than for croissants.", "customers liked croissants more than sourdough before the change.", "raising prices always cuts sales roughly in half.", "the bakery should stop selling sourdough."], "Same price increase, different reactions: sourdough buyers kept buying, croissant buyers didn't."],
+["info", 3, "Urban planner Dana Kim claims that the city's new bus line has reduced car traffic on Elm Avenue.\n\nWhich finding, if true, would most directly support the claim?", ["In the six months after the bus line opened, daily car counts on Elm Avenue fell by 18 percent while traffic on nearby streets stayed the same.", "Many residents of Elm Avenue said they liked the new buses.", "The new bus line runs every 15 minutes during rush hour.", "Car traffic rose on most streets in the city during the same period."], "Support needs evidence that traffic on Elm Avenue actually dropped, ideally while other streets didn't. Liking the buses isn't evidence of less traffic."]
+].map((r,i)=>({id:"rw"+i,skill:r[0],level:r[1],stem:r[2],raw:r[3],ex:r[4]}));
+function rwQ(item){const q=item.skill==="info"?"":item.skill==="transitions"?RWT:item.skill==="words"?RWW:RWQ;const ch=shuffle(item.raw);return{id:item.id,skill:item.skill,level:item.level,stem:item.stem+(q?"\n\n"+q:""),choices:ch,ans:ch.indexOf(item.raw[0]),ex:item.ex,tip:""}}
+
+/* ---------- lessons (shown the first time a skill comes up) ---------- */
+const LESSONS={
+ lin_eq:["Goal: get x alone. Whatever you do to one side, do to the other.","Undo in reverse order: first add/subtract the number, then divide by the coefficient.","Desmos power move: graph the left side as y = … and the right side as y = …. The x-value where they cross is the solution. Open the Desmos tab beside this app on math days."],
+ slope:["Slope = rise ÷ run = (y₂ − y₁) ÷ (x₂ − x₁). Keep the order the same on top and bottom.","In y = mx + b, m is the slope (rate of change) and b is the y-intercept (starting value).","Word problems: the \"per\" number (per hour, per ticket) is the slope. The one-time fee is the intercept."],
+ systems:["A system asks: where do two lines meet? That point (x, y) works in both equations.","Elimination: add or subtract the equations so one variable cancels.","Desmos: type both equations and tap the intersection — usually the fastest way on the SAT.","No solution = parallel lines (same slope, different intercept). Infinitely many = the same line."],
+ percent:["Percent means \"out of 100\": 35% = 0.35.","Increase by 20%: multiply by 1.20. Decrease by 20%: multiply by 0.80.","Two changes in a row: multiply both factors. They don't simply add.","Rates: find the per-one amount first (miles per hour), then multiply."],
+ geometry:["Bluebook has a reference sheet with every formula you need: area, volume, Pythagorean theorem, special triangles. Learn where it is so you never waste time trying to remember.","Triangle angles add to 180°. A straight line is 180°. A full circle is 360°.","Pythagorean theorem: a² + b² = c², where c is the longest side (across from the right angle).","Circle: area = πr², circumference = 2πr."],
+ functions:["f(x) is just a name for a rule. f(3) means put 3 in for x.","Order matters: square first, then multiply. (−3)² = 9.","Quadratics: factor into (x − a)(x − b) = 0, so x = a or x = b.","Desmos shows the x-intercepts (solutions) and the vertex (minimum or maximum) with one tap."],
+ boundaries:["A complete sentence (independent clause) has a subject and a verb and can stand alone.","Two complete sentences can be joined with a period, a semicolon, or a comma + and/but/so. A comma alone is a comma splice — always wrong.","A colon needs a complete sentence before it, then introduces a list or an explanation.","No punctuation between a subject and its verb, or between a verb and its object."],
+ agreement:["Find the real subject: cross out phrases like \"of the students\" or anything between commas.","Each, every, everyone, neither, the number = singular.","Pronouns must match what they refer to: a group (team, committee) = it/its; people or things in the plural = they/their.","its = belonging to it. it's = it is. their = belonging to them. there = a place. they're = they are."],
+ tense_mod:["Look for time clues: last year (past), since (have done), by the time … (had done), tomorrow (will).","Keep verbs in a series parallel: \"lights … and begins.\"","Dangling modifier rule: the person or thing described by an opening phrase must come right after the comma."],
+ transitions:["Read the sentence before and after the blank. Ask: how are they related?","Contrast: however, in contrast, nevertheless, though. Same direction: additionally, moreover, similarly.","Cause → effect: therefore, as a result, consequently. Example: for example, for instance. Sequence: first, next, finally."],
+ info:["Read the whole text before the choices. Ask: what is this mostly about?","Main idea: pick the choice that covers the whole text — not one detail, and not something bigger than the text says.","Support / weaken questions: find the exact claim, then pick the finding that directly proves (or disproves) that claim and nothing else.","Watch for extreme words like always, never and all — they are usually wrong."],
+ words:["Cover the choices and predict your own word from the clues in the sentence.","Watch the signal words: \"although\" and \"rather than\" flip the meaning; a colon explains it.","Pick the choice that matches your prediction — not the fanciest word."]
+};
+
+/* ---------- state ---------- */
+let HOLD=false,logs=[],tests=[];
+const DEFAULT_STATE=()=>({levels:{},queue:[],seen:[],lessons:[],unit:{math:0,rw:0}});
+let ST=DEFAULT_STATE();
+const lv=s=>(ST.levels[s]&&ST.levels[s].level)||1;
+const app=document.getElementById("app"),banner=document.getElementById("banner");
+
+/* ---------- building a session ---------- */
+function newQ(skill,level,used){
+ used=used||new Set();
+ if(G[skill]){let q,t=0;do{q=G[skill](level);t++}while(t<40&&(used.has(q.stem)||(t<10&&used.has("p:"+q.stem.slice(0,32)))));used.add(q.stem);used.add("p:"+q.stem.slice(0,32));return q}
+ const pool=BANK.filter(b=>b.skill===skill&&!used.has(b.id));
+ const tiers=[pool.filter(b=>b.level===level&&!ST.seen.includes(b.id)),pool.filter(b=>!ST.seen.includes(b.id)),pool.filter(b=>b.level===level),pool];
+ const tier=tiers.find(t=>t.length);if(!tier)return null;
+ const it=pick(tier);used.add(it.id);return rwQ(it);
+}
+// skills he gets wrong more often are picked more often
+function recentAcc(skill){const a=logs.slice(0,40).flatMap(l=>l.answers||[]).filter(x=>x.skill===skill&&!x.fast);return a.length>=3?a.filter(x=>x.correct).length/a.length:.5}
+function weakPick(skills){const w=skills.map(s=>1.25-recentAcc(s));let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<skills.length;i++){r-=w[i];if(r<=0)return skills[i]}return skills[skills.length-1]}
+function pickReview(n,sec){const q=ST.queue.filter(x=>!sec||SK[x.skill].sec===sec);return shuffle(q).slice(0,n).map(x=>({...x,choices:x.choices,review:true}))}
+function buildSession(type){
+ const un=unlocked(),qs=[],used=new Set();
+ const allM=Object.keys(SK).filter(k=>SK[k].sec==="Math"),allR=Object.keys(SK).filter(k=>SK[k].sec==="R&W");
+ const coreR=UNITS.rw;
+ const addNew=(skill,alt)=>{let q=newQ(skill,lv(skill),used);if(!q&&alt){for(const s2 of shuffle(alt)){q=newQ(s2,lv(s2),used);if(q)break}}if(q)qs.push(q)};
+ const addRev=(n,sec)=>pickReview(n,sec).forEach(q=>{used.add(q.id);used.add(q.stem);qs.push(q)});
+ let label,mins,timeLimit=0,lessons=[];
+ if(type==="math"){
+  addRev(2,"Math");const f=focusSkill("math")||weakPick(allM);
+  for(let i=0;i<4;i++)addNew(f,allM);
+  const mix=allM.filter(s=>s!==f);for(let i=0;i<2;i++)addNew(weakPick(mix),allM);
+  lessons=[f].filter(s=>!ST.lessons.includes(s));label="Math · "+(focusSkill("math")?unitLabel("math"):"Mixed practice");mins=17;
+ }else if(type==="rw"){
+  addRev(2,"R&W");const f=focusSkill("rw")||weakPick(coreR);
+  for(let i=0;i<3;i++)addNew(f,allR);
+  addNew("words",allR);addNew("info",allR);addNew(weakPick(coreR.filter(s=>s!==f)),allR);
+  lessons=[f,"words","info"].filter(s=>!ST.lessons.includes(s));label="Reading & Writing · "+(focusSkill("rw")?unitLabel("rw"):"Mixed practice");mins=15;
+ }else if(type==="timed"){
+  for(let i=0;i<6;i++){addNew(weakPick(allM),allM);addNew(weakPick(allR),allR)}
+  timeLimit=25*60;label="Saturday timed set · 12 mixed questions";mins=25;
+ }else{
+  addRev(8);let g=0;while(qs.length<6&&g++<20){addNew(weakPick([...un.math,...un.rw]),[...allM,...allR])}
+  label="Sunday review · your missed questions";mins=10;
+ }
+ return{type,label,mins,timeLimit,lessons,qs:type==="timed"?shuffle(qs):qs};
+}
+
+/* ---------- views ---------- */
+function setNav(h){for(const [id,k] of [["navToday","today"],["navPlan","plan"],["navCoach","coach"]])document.getElementById(id).classList.toggle("on",h===k)}
+function route(){const h=(location.hash||"#today").slice(1);if(SES&&h==="today")return;setNav(h==="coach"?"coach":h==="plan"?"plan":"today");if(h==="coach")return renderCoach();if(h==="plan")return renderPlan();renderToday()}
+function doneDates(){return new Set(logs.map(l=>l.date))}
+function streak(){const d=doneDates();let n=0,c=new Date();if(!d.has(dkey(c)))c.setDate(c.getDate()-1);while(d.has(dkey(c))){n++;c.setDate(c.getDate()-1)}return n}
+function latestTest(){return tests.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]}
+const TYPE_LABEL={math:"Math",rw:"R&W",timed:"Timed",review:"Review"};
+
+function renderToday(){
+ const t=dayType(),done=logs.some(l=>l.date===today());
+ const preview=buildSession(t);
+ const st=streak(),lt=latestTest(),cur=lt?Number(lt.total):BASE.total,pct=Math.max(2,Math.min(100,(cur-BASE.total)/(1300-BASE.total)*100));
+ const mon=mondayOf(new Date()),dd=doneDates();
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(d.getDate()+i);const k=dkey(d);return`<div class="day ${dd.has(k)?"done":""} ${k===today()?"now":""}"><b>${"MTWTFSS"[i]}</b>${TYPE_LABEL[dayType(d)]}</div>`}).join("");
+ const pm=unitIdx("math")/UNITS.math.length*100,pr=unitIdx("rw")/UNITS.rw.length*100;
+ app.innerHTML=`
+ <section class="card today pop">
+  <div class="kind">${done?"Done for today ✓":"Today's session"}</div>
+  <h1>${done?"Nice work, "+NAME+".":esc(preview.label)}</h1>
+  <p class="mute" style="margin:0">${done?"Your streak is safe. Want to keep going? Extra rounds count toward mastering your units.":`About ${preview.mins} minutes · ${preview.qs.length} questions${t==="math"?' · keep <a href="'+DESMOS+'" target="_blank" rel="noopener">Desmos</a> open in another tab':""}`}</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">${done?'<button class="btn" id="goM">Math round</button><button class="btn" id="goR">R&amp;W round</button>':'<button class="btn" id="go">Start</button>'}</div>
+ </section>
+ <div class="grid">
+  <section class="card"><div class="mute">Streak</div><div class="big num">${st} day${st===1?"":"s"}</div><div class="week">${days}</div></section>
+  <section class="card"><div class="mute">Road to 1300 (PSAT/NMSQT, Oct 2027)</div><div class="big num">${cur}</div><div class="bar" style="margin:8px 0"><i style="width:${pct}%"></i></div><div class="mute">${lt?"Latest practice test, "+esc(lt.date):"Starting point: "+BASE.date} · then 1500 on the SAT</div></section>
+ </div>
+ <section class="card" style="margin-top:14px"><div class="mute">Your units</div>
+  <p style="margin:6px 0 4px"><b>Math</b> · ${esc(unitLabel("math"))}</p><div class="bar"><i style="width:${Math.max(2,pm)}%"></i></div>
+  <p style="margin:12px 0 4px"><b>Reading & Writing</b> · ${esc(unitLabel("rw"))}</p><div class="bar"><i style="width:${Math.max(2,pr)}%"></i></div>
+  <p class="mute" style="margin:10px 0 0">Master a unit (two sessions at 80%+) and the next one unlocks right away, even on the same day.</p></section>`;
+ if(done){document.getElementById("goM").onclick=()=>startSession("math",true);document.getElementById("goR").onclick=()=>startSession("rw",true)}
+ else document.getElementById("go").onclick=()=>startSession(t,false);
+}
+
+function renderPlan(){
+ const row=(t,s,i)=>{const cur=unitIdx(t);return`<tr${i===cur?' style="font-weight:600"':""}><td>${i+1}. ${SK[s].name}</td><td>${i<cur?"Mastered ✓":i===cur?"Now":"Locked"}</td></tr>`};
+ app.innerHTML=`
+ <section class="card"><h2>How it works</h2>
+ <p>Every day, 15–20 minutes. Mon/Wed/Fri math (best on the Chromebook with Desmos open), Tue/Thu Reading & Writing (fine on your phone), Saturday a timed set, Sunday a short review of your misses.</p>
+ <p>Each session: questions you missed before, your current unit, and a few from other skills. Two sessions at 80% or more on a unit masters it, and the next unit unlocks immediately. Want to move faster? Do extra rounds.</p>
+ <p class="tip">When you miss one, read the explanation and tap why you missed it. That's where the points come from.</p></section>
+ <div class="grid">
+  <section class="card"><h3>Math units</h3><div class="scroll"><table><tbody>${UNITS.math.map((s,i)=>row("math",s,i)).join("")}</tbody></table></div></section>
+  <section class="card"><h3>Reading & Writing units</h3><div class="scroll"><table><tbody>${UNITS.rw.map((s,i)=>row("rw",s,i)).join("")}</tbody></table></div><p class="mute">Words in context and main-idea passages come up in every session.</p></section>
+ </div>
+ <section class="card" style="margin-top:14px"><h2>Targets</h2><div class="scroll"><table><thead><tr><th>Checkpoint</th><th class="r">Target</th></tr></thead><tbody>${TARGETS.map(t=>`<tr><td>${t.label}</td><td class="r">${t.score}</td></tr>`).join("")}</tbody></table></div>
+ <p class="mute">Bluebook tests are the official practice tests in College Board's Bluebook app, on a Saturday morning.</p></section>`;
+}
+
+/* ---------- session engine ---------- */
+let SES=null;
+function startSession(type,extra){
+ const s=buildSession(type);
+ SES={...s,extra:!!extra,i:0,answers:[],start:Date.now(),qStart:0,lessonIdx:0,lessonCard:0};
+ location.hash="today";setNav("today");
+ if(SES.lessons.length)showLesson();else showQ();
+}
+function showLesson(){
+ const sk=SES.lessons[SES.lessonIdx],cards=LESSONS[sk],c=SES.lessonCard;
+ app.innerHTML=`<section class="card lesson pop"><div class="qhead"><span>New skill · ${SK[sk].name}</span><span>${c+1} of ${cards.length}</span></div><h2>${c===0?"Quick lesson":"&nbsp;"}</h2><p class="stem">${esc(cards[c])}</p><div><button class="btn" id="nx">${c<cards.length-1?"Next":"Got it"}</button></div></section>`;
+ document.getElementById("nx").onclick=()=>{if(SES.lessonCard<cards.length-1){SES.lessonCard++;showLesson()}else{ST.lessons.push(sk);SES.lessonIdx++;SES.lessonCard=0;SES.lessonIdx<SES.lessons.length?showLesson():showQ()}};
+}
+let tick=null;
+function showQ(){
+ const q=SES.qs[SES.i],n=SES.qs.length;SES.qStart=Date.now();
+ app.innerHTML=`<section class="card q pop">
+  <div class="prog"><i style="width:${SES.i/n*100}%"></i></div>
+  <div class="qhead"><span>${q.review?"Review · ":""}${SK[q.skill].name}</span><span>${SES.i+1} of ${n} · <span class="timer" id="tm"></span></span></div>
+  <div class="stem">${esc(q.stem)}</div>
+  <div class="choices">${q.choices.map((c,j)=>`<button class="choice" data-j="${j}"><span class="l">${"ABCD"[j]}</span><span>${esc(c)}</span></button>`).join("")}</div>
+  <div id="after"></div></section>`;
+ app.querySelectorAll(".choice").forEach(b=>b.onclick=()=>answer(+b.dataset.j));
+ clearInterval(tick);const tm=document.getElementById("tm");
+ const upd=()=>{if(SES.timeLimit){const left=Math.max(0,SES.timeLimit-Math.round((Date.now()-SES.start)/1000));tm.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")+" left"}else{const s=Math.round((Date.now()-SES.qStart)/1000);tm.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}};
+ upd();tick=setInterval(upd,1000);
+}
+function answer(j){
+ const q=SES.qs[SES.i],secs=Math.round((Date.now()-SES.qStart)/1000),ok=j===q.ans;
+ clearInterval(tick);
+ app.querySelectorAll(".choice").forEach((b,k)=>{b.disabled=true;if(k===q.ans)b.classList.add("right");if(k===j&&!ok)b.classList.add("wrong")});
+ const rec={skill:q.skill,level:q.level,correct:ok,secs,review:!!q.review,qid:q.id,reason:null,fast:secs<10};
+ SES.answers.push(rec);
+ const after=document.getElementById("after");
+ after.innerHTML=`<div class="ex"><b>${ok?"Correct.":"Not quite — the answer is "+"ABCD"[q.ans]+"."}</b> ${esc(q.ex)}${q.tip?`<div class="tip" style="margin-top:8px">${esc(q.tip)}</div>`:""}</div>
+  ${ok?"":`<div><div class="mute" style="margin:10px 0 6px">Why did you miss it?</div><div class="reasons">${REASONS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")}</div></div>`}
+  <div style="margin-top:12px"><button class="btn" id="nx" ${ok?"":"disabled"}>${SES.i<SES.qs.length-1?"Next":"Finish"}</button></div>`;
+ if(!ok)after.querySelectorAll(".reasons button").forEach(b=>b.onclick=()=>{rec.reason=b.dataset.k;after.querySelectorAll(".reasons button").forEach(x=>x.classList.toggle("on",x===b));document.getElementById("nx").disabled=false});
+ // review queue
+ if(q.review){const it=ST.queue.find(x=>x.id===q.id);if(ok)ST.queue=ST.queue.filter(x=>x.id!==q.id);else if(it)it.misses=(it.misses||1)+1}
+ else if(!ok){ST.queue.push({id:q.id,skill:q.skill,level:q.level,stem:q.stem,choices:q.choices,ans:q.ans,ex:q.ex,tip:q.tip,misses:1});if(ST.queue.length>40)ST.queue=ST.queue.slice(-40)}
+ if(!q.review&&!G[q.skill]&&!ST.seen.includes(q.id))ST.seen.push(q.id);
+ document.getElementById("nx").onclick=()=>{SES.i++;const over=SES.timeLimit&&(Date.now()-SES.start)/1000>SES.timeLimit;if(SES.i<SES.qs.length&&!over)showQ();else finish()};
+ document.getElementById("nx").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+async function finish(){
+ clearInterval(tick);
+ const a=SES.answers,correct=a.filter(x=>x.correct).length,mins=Math.max(1,Math.round((Date.now()-SES.start)/60000));
+ const changes=[];
+ const bySkill={};a.filter(x=>!x.review&&!x.fast).forEach(x=>{(bySkill[x.skill]=bySkill[x.skill]||[]).push(x.correct)});
+ for(const [s,arr] of Object.entries(bySkill)){if(arr.length<3)continue;const acc=arr.filter(Boolean).length/arr.length;const L=ST.levels[s]||(ST.levels[s]={level:1,hist:[]});L.hist=[...(L.hist||[]),acc].slice(-3);
+  const h=L.hist;if(h.length>=2&&h[h.length-1]>=.8&&h[h.length-2]>=.8&&L.level<3){L.level++;L.hist=[];changes.push(SK[s].name+" → level "+L.level)}else if(acc<.5&&L.level>1){L.level--;L.hist=[];changes.push(SK[s].name+" → back to level "+L.level+" to rebuild")}}
+ ST.unit=ST.unit||{math:0,rw:0};
+ for(const t of ["math","rw"]){const f=focusSkill(t);if(f&&lv(f)>=2){ST.unit[t]++;const nx=focusSkill(t);changes.push("Unit mastered: "+SK[f].name+(nx?" → next up: "+SK[nx].name:" → all "+(t==="math"?"Math":"R&W")+" units done!"))}}
+ const log={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),date:today(),ts:Date.now(),type:SES.type,label:SES.label,extra:SES.extra,minutes:mins,correct,total:a.length,fast:a.filter(x=>x.fast).length,answers:a};
+ const st=streak()+(logs.some(l=>l.date===today())?0:1);
+ app.innerHTML=`<section class="card today pop"><div class="kind">Session complete</div><h1>${correct} of ${a.length} correct</h1>
+  <p style="margin:0">${mins} minute${mins===1?"":"s"} · streak: ${st} day${st===1?"":"s"}${changes.length?"<br><b>"+changes.map(esc).join("<br>")+"</b>":""}</p>
+  <p class="mute" id="saveMsg" style="margin:0">Saving…</p><div><button class="btn ghost" id="home">Back to today</button></div></section>`;
+ document.getElementById("home").onclick=()=>{HOLD=false;route()};HOLD=true;
+ SES=null;
+ const msg=document.getElementById("saveMsg");
+ logs.unshift(log);cacheSave();
+ const p=LS.get("pending",[]);p.push({action:"session",log,state:ST});LS.set("pending",p);
+ const left=await flush();
+ msg.textContent=left?"Saved on this device. It will sync to your dad's sheet next time you open the app with internet.":"Saved. Your dad sees today's result in tonight's update.";
+}
+
+/* ---------- coach dashboard ---------- */
+function renderCoach(){
+ const t=today(),doneToday=logs.filter(l=>l.date===t),st=streak();
+ const since=d=>{const c=new Date();c.setDate(c.getDate()-d);return dkey(c)};
+ const wk=logs.filter(l=>l.date>=since(6)),wkDays=new Set(wk.map(l=>l.date)).size,wkMin=wk.reduce((s,l)=>s+(+l.minutes||0),0);
+ // calendar: last 5 weeks Mon-Sun
+ const start=new Date();start.setDate(start.getDate()-((start.getDay()+6)%7)-28);
+ const byDate={};logs.forEach(l=>{(byDate[l.date]=byDate[l.date]||[]).push(l)});
+ const cal=[...Array(35)].map((_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);const k=dkey(d),ls=byDate[k];
+  if(k>t)return`<div class="fut">${d.getDate()}</div>`;if(k<LAUNCH)return`<div class="fut">${d.getDate()}</div>`;
+  if(!ls)return k===t?`<div title="Not yet">${d.getDate()}</div>`:`<div class="miss" title="Missed">${d.getDate()}</div>`;
+  const c=ls.reduce((s,l)=>s+l.correct,0),n=ls.reduce((s,l)=>s+l.total,0);return`<div class="${c/n>=.7?"g2":"g1"}" title="${c}/${n}">${d.getDate()}</div>`}).join("");
+ // skills
+ const ans=logs.filter(l=>l.date>=since(13)).flatMap(l=>l.answers||[]);
+ const all=logs.flatMap(l=>l.answers||[]);
+ const rows=Object.entries(SK).map(([k,s])=>{const a=ans.filter(x=>x.skill===k),c=a.filter(x=>x.correct).length,tot=all.filter(x=>x.skill===k).length;const L=lv(k);
+  return`<tr><td>${s.name}</td><td>${s.sec}</td><td>${s.band}</td><td><span class="lvl">${[1,2,3].map(i=>`<i class="${i<=L?"f":""}"></i>`).join("")}</span></td><td class="r">${a.length?Math.round(c/a.length*100)+"%":"—"}</td><td class="r">${tot}</td></tr>`}).join("");
+ const miss=logs.filter(l=>l.date>=since(29)).flatMap(l=>l.answers||[]).filter(x=>!x.correct);
+ const rc=REASONS.map(([k,l])=>[l,miss.filter(x=>x.reason===k).length]),mx=Math.max(1,...rc.map(r=>r[1]));
+ const fast=wk.reduce((s,l)=>s+(l.fast||0),0);
+ const recent=logs.slice(0,10).map(l=>`<tr><td>${esc(l.date)}</td><td>${esc(TYPE_LABEL[l.type]||l.type)}${l.extra?" (extra)":""}</td><td class="r">${+l.minutes||0} min</td><td class="r">${+l.correct||0}/${+l.total||0}</td><td class="r">${+l.fast||0}</td></tr>`).join("");
+ const tr=TARGETS.map(x=>{return`<tr><td>${x.label}</td><td class="r">${x.score}</td><td class="r">${x.floor?"below "+x.floor+" → add time":"—"}</td></tr>`}).join("");
+ const tl=tests.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.kind||"Practice test")}</td><td class="r">${+x.rw||"—"}</td><td class="r">${+x.math||"—"}</td><td class="r"><b>${+x.total||"—"}</b></td></tr>`).join("");
+ app.innerHTML=`
+ <section class="card pop"><div class="mute">Today, ${t}</div><h1>${doneToday.length?`Done ✓ — ${doneToday.reduce((s,l)=>s+l.correct,0)}/${doneToday.reduce((s,l)=>s+l.total,0)} correct in ${doneToday.reduce((s,l)=>s+(+l.minutes||0),0)} min`:"No session yet today"}</h1></section>
+ <div class="grid">
+  <section class="card"><div class="mute">Streak</div><div class="big num">${st}</div><div class="mute">days in a row</div></section>
+  <section class="card"><div class="mute">Last 7 days</div><div class="big num">${wkDays}/7</div><div class="mute">days trained · ${wkMin} minute${wkMin===1?"":"s"}</div></section>
+  <section class="card"><div class="mute">Possible guessing (last 7 days)</div><div class="big num">${fast}</div><div class="mute">answers given in under 10 seconds</div></section>
+ </div>
+ <div class="grid">
+  <section class="card"><h3>Last 5 weeks</h3><p class="mute" style="margin:4px 0 10px">Dark green ≥70% correct · light green below 70% · pink = missed day</p><div class="cal">${cal}</div></section>
+  <section class="card"><h3>Why he misses questions (30 days)</h3><p class="mute" style="margin:4px 0 10px">Lots of "careless" = rushing, not a knowledge gap.</p>${rc.map(([l,n])=>`<div class="hbar"><span>${l}</span><div class="bar"><i style="width:${n/mx*100}%"></i></div><span class="num">${n}</span></div>`).join("")}</section>
+ </div>
+ <section class="card" style="margin-top:14px"><h3>Skills</h3><p class="mute" style="margin:4px 0 8px">PSAT band = his Oct 2026 score report. Level moves up after two sessions at 80%+.</p><div class="scroll"><table><thead><tr><th>Skill</th><th>Section</th><th>PSAT band</th><th>Level</th><th class="r">Accuracy, 14 days</th><th class="r">Answered</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+ <section class="card" style="margin-top:14px"><h3>Practice tests vs. targets</h3>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>Test</th><th class="r">R&W</th><th class="r">Math</th><th class="r">Total</th></tr></thead><tbody><tr><td>Oct 2026</td><td>PSAT/NMSQT (baseline)</td><td class="r">520</td><td class="r">480</td><td class="r"><b>1000</b></td></tr>${tl}</tbody></table></div>
+  <form class="add" id="addTest"><label>Date<input id="tDate" type="date" required></label><label>R&W<input id="tRw" type="number" min="160" max="800" step="10" required></label><label>Math<input id="tM" type="number" min="160" max="800" step="10" required></label><button class="btn" type="submit">Add test</button></form>
+  <p class="mute" id="tMsg"></p>
+  <div class="scroll" style="margin-top:8px"><table><thead><tr><th>Checkpoint</th><th class="r">On pace</th><th class="r">Warning</th></tr></thead><tbody>${tr}</tbody></table></div></section>
+ <section class="card" style="margin-top:14px"><h3>Recent sessions</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Type</th><th class="r">Time</th><th class="r">Score</th><th class="r">Fast</th></tr></thead><tbody>${recent||'<tr><td colspan="5" class="mute">No sessions yet.</td></tr>'}</tbody></table></div></section>`;
+ document.getElementById("addTest").onsubmit=async e=>{e.preventDefault();const rw=+document.getElementById("tRw").value,m=+document.getElementById("tM").value,d=document.getElementById("tDate").value,msg=document.getElementById("tMsg");
+  const t={date:d,rw,math:m,total:rw+m,kind:"Bluebook practice test"};
+  try{await post({action:"test",test:t});tests.push(t);cacheSave();msg.textContent="Saved."}catch(err){msg.textContent="Couldn't save right now. Check the internet connection and try again."}};
+}
+
+/* ---------- boot ---------- */
+window.addEventListener("hashchange",()=>{HOLD=false;if(SES&&location.hash!=="#today"){clearInterval(tick);SES=null}route()});
+const LS={get(k,d){try{const v=localStorage.getItem("mateo-sat:"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("mateo-sat:"+k,JSON.stringify(v))}catch(e){}}};
+const READY=!API.includes("__");
+function cacheSave(){LS.set("cache",{logs:logs.slice(0,400),tests,state:ST})}
+async function post(body){const r=await fetch(API,{method:"POST",body:JSON.stringify({key:KEY,...body})});const j=await r.json();if(!j.ok)throw new Error(j.error||"save failed");return j}
+async function flush(){if(!READY)return LS.get("pending",[]).length;const p=LS.get("pending",[]);while(p.length){try{await post(p[0]);p.shift();LS.set("pending",p)}catch(e){break}}return p.length}
+async function loadRemote(){const r=await fetch(API+"?key="+encodeURIComponent(KEY));const j=await r.json();if(!j.ok)throw new Error(j.error||"load failed");
+ const pend=LS.get("pending",[]).filter(x=>x.action==="session");const ids=new Set(j.logs.map(l=>l.id));
+ logs=[...pend.map(x=>x.log).filter(l=>!ids.has(l.id)),...j.logs].sort((a,b)=>b.ts-a.ts);tests=j.tests||[];
+ const last=pend.length?pend[pend.length-1].state:null;const st=last||j.state;if(st)ST={...DEFAULT_STATE(),...st};cacheSave()}
+fetch("bank.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(x=>{const have=new Set(BANK.map(b=>b.id));(Array.isArray(x)?x:[]).forEach(r=>{if(r&&r.id&&SK[r.skill]&&Array.isArray(r.choices)&&r.choices.length===4&&!have.has(r.id))BANK.push({id:r.id,skill:r.skill,level:+r.level||1,stem:r.stem,raw:r.choices,ex:r.explanation||""})})}).catch(()=>{});
+(()=>{const c=LS.get("cache",null);if(c){logs=c.logs||[];tests=c.tests||[];if(c.state)ST={...DEFAULT_STATE(),...c.state}}})();
+route();
+(async()=>{
+ if(!READY){banner.innerHTML='<div class="banner">Not connected to the progress sheet yet, so sessions are saved on this device only for now.</div>';return}
+ try{await flush();await loadRemote();banner.innerHTML="";if(!SES&&!HOLD)route()}
+ catch(e){banner.innerHTML='<div class="banner">Can\'t reach the progress sheet right now. You can still practice; your sessions sync next time.</div>'}
+})();
+}
+</script>
+</body>
+</html>
