@@ -3,6 +3,8 @@
 // (Execute as: Me, Who has access: Anyone). Send the Web app URL to Claude.
 
 const KEY = 'PdkNjA0NaClQcwOXt_JRf6VZ';
+const SHEET_ID = '1z8bzvJyJD5vuvPoCYsjBGdbzp7LOH5rOwUw8vMCKw0E';
+function ss_() { return SpreadsheetApp.openById(SHEET_ID); }
 const SKILLS = [
   ['lin_eq', 'Linear equations', 'Math', '470–540'],
   ['slope', 'Slope & linear functions', 'Math', '470–540'],
@@ -41,9 +43,9 @@ function doPost(e) {
 function out_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
-function sheet_(name) { return SpreadsheetApp.getActive().getSheetByName(name); }
+function sheet_(name) { return ss_().getSheetByName(name); }
 function toDate_(s) { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
-function fmt_(d) { return d instanceof Date ? Utilities.formatDate(d, SpreadsheetApp.getActive().getSpreadsheetTimeZone(), 'yyyy-MM-dd') : String(d); }
+function fmt_(d) { return d instanceof Date ? Utilities.formatDate(d, ss_().getSpreadsheetTimeZone(), 'yyyy-MM-dd') : String(d); }
 function lastRow_(sh, col) {
   const vals = sh.getRange(2, col, Math.max(sh.getMaxRows() - 1, 1), 1).getValues();
   for (let i = vals.length - 1; i >= 0; i--) if (vals[i][0] !== '' && vals[i][0] !== null) return i + 2;
@@ -102,7 +104,7 @@ function load_() {
 
 function refreshDashboard_() {
   const data = load_(), logs = data.logs, state = data.state || {};
-  const tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
+  const tz = ss_().getSpreadsheetTimeZone();
   const day = d => Utilities.formatDate(d, tz, 'yyyy-MM-dd');
   const dates = {}; logs.forEach(l => dates[l.date] = 1);
   let streak = 0; const c = new Date();
