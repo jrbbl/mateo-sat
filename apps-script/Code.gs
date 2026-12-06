@@ -45,7 +45,8 @@ function out_(obj) {
 }
 function sheet_(name) { return ss_().getSheetByName(name); }
 function toDate_(s) { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
-function fmt_(d) { return d instanceof Date ? Utilities.formatDate(d, ss_().getSpreadsheetTimeZone(), 'yyyy-MM-dd') : String(d); }
+function isDate_(d) { return d && typeof d.getTime === 'function'; }
+function fmt_(d) { return isDate_(d) ? Utilities.formatDate(d, ss_().getSpreadsheetTimeZone(), 'yyyy-MM-dd') : String(d); }
 function lastRow_(sh, col) {
   const vals = sh.getRange(2, col, Math.max(sh.getMaxRows() - 1, 1), 1).getValues();
   for (let i = vals.length - 1; i >= 0; i--) if (vals[i][0] !== '' && vals[i][0] !== null) return i + 2;
@@ -90,7 +91,7 @@ function load_() {
       if (!r[14]) return;
       let answers = []; try { answers = JSON.parse(r[15] || '[]'); } catch (e) {}
       logs.push({ id: r[14], date: fmt_(r[0]), type: r[1], label: r[2], minutes: Number(r[3]) || 0, correct: Number(r[4]) || 0,
-        total: Number(r[5]) || 0, fast: Number(r[7]) || 0, extra: r[8] === 'Yes', ts: r[13] instanceof Date ? r[13].getTime() : 0, answers: answers });
+        total: Number(r[5]) || 0, fast: Number(r[7]) || 0, extra: r[8] === 'Yes', ts: isDate_(r[13]) ? r[13].getTime() : 0, answers: answers });
     });
   }
   logs.sort((a, b) => b.ts - a.ts);
