@@ -9,4 +9,4 @@ Daily 15–20 minute SAT practice site for Mateo, hosted on GitHub Pages.
 Progress is stored in the Google Sheet, not in this repository.
 
 ## Feedback data
-Each answer in a session log has `feel` ("easy" / "ok" / "hard"), which Mateo must pick after every question. The last item of each session's answers is `{"skill":"_session","feel":..., "comment":...}`: his rating of the whole session and an optional comment. A skill moves up a level immediately when he gets 80%+ and rates most of its questions easy.
+Each answer in a session log has `feel` ("easy" / "ok" / "hard"), which Mateo must pick after every question. The last item of each session's answers is `{"skill":"_session","feel":..., "comment":...}`: his rating of the whole session and an optional comment. Skills start at level 2 and a unit is mastered at level 3. A skill moves up a level immediately when he gets 80%+ and rates most of its questions easy.

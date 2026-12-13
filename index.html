@@ -99,7 +99,7 @@ const SK={
  words:{name:"Words in context",sec:"R&W",dom:"Craft & Structure",band:"490–540"},
  info:{name:"Main idea & evidence",sec:"R&W",dom:"Information & Ideas",band:"490–540"}
 };
-// Units are mastered in order; a unit is mastered when its skill reaches level 2 (two sessions at 80%+).
+// Units are mastered in order; skills start at level 2; a unit is mastered when its skill reaches level 3 (two sessions at 80%+, or one where most questions felt easy).
 const UNITS={math:["lin_eq","slope","systems","percent","geometry","functions"],rw:["boundaries","agreement","tense_mod","transitions"]};
 const API="https://script.google.com/macros/s/AKfycbxvIWrflqV46iKQQ_oReTgeDLGvx-DS1Q_XiAbv_gj9uPI_I2cscT_WdNFVi9d-tk5R/exec",KEY="PdkNjA0NaClQcwOXt_JRf6VZ";
 const FEEL=[["easy","Easy"],["ok","OK"],["hard","Hard"]];
@@ -303,7 +303,7 @@ const LESSONS={
 let HOLD=false,logs=[],tests=[];
 const DEFAULT_STATE=()=>({levels:{},queue:[],seen:[],lessons:[],unit:{math:0,rw:0}});
 let ST=DEFAULT_STATE();
-const lv=s=>(ST.levels[s]&&ST.levels[s].level)||1;
+const lv=s=>(ST.levels[s]&&ST.levels[s].level)||2;
 const app=document.getElementById("app"),banner=document.getElementById("banner");
 
 /* ---------- building a session ---------- */
@@ -460,12 +460,12 @@ async function finish(){
  // fast answers only count when he also rated them easy (he knew it, not guessed)
  const bySkill={};a.filter(x=>!x.review&&(!x.fast||x.feel==="easy")).forEach(x=>{(bySkill[x.skill]=bySkill[x.skill]||[]).push(x)});
  for(const [s,arr] of Object.entries(bySkill)){if(arr.length<3)continue;const acc=arr.filter(x=>x.correct).length/arr.length,easy=arr.filter(x=>x.feel==="easy").length/arr.length,hard=arr.filter(x=>x.feel==="hard").length/arr.length;
-  const L=ST.levels[s]||(ST.levels[s]={level:1,hist:[]});L.hist=[...(L.hist||[]),acc].slice(-3);const h=L.hist;
+  const L=ST.levels[s]||(ST.levels[s]={level:2,hist:[]});L.hist=[...(L.hist||[]),acc].slice(-3);const h=L.hist;
   if(acc>=.8&&easy>=.6&&L.level<3){L.level++;L.hist=[];changes.push(SK[s].name+" felt easy → harder questions (level "+L.level+")")}
   else if(h.length>=2&&h[h.length-1]>=.8&&h[h.length-2]>=.8&&L.level<3){L.level++;L.hist=[];changes.push(SK[s].name+" → level "+L.level)}
   else if((acc<.5||(acc<.6&&hard>=.6))&&L.level>1){L.level--;L.hist=[];changes.push(SK[s].name+" → back to level "+L.level+" to rebuild")}}
  ST.unit=ST.unit||{math:0,rw:0};
- for(const t of ["math","rw"]){const f=focusSkill(t);if(f&&lv(f)>=2){ST.unit[t]++;const nx=focusSkill(t);changes.push("Unit mastered: "+SK[f].name+(nx?" → next up: "+SK[nx].name:" → all "+(t==="math"?"Math":"R&W")+" units done!"))}}
+ for(const t of ["math","rw"]){const f=focusSkill(t);if(f&&lv(f)>=3){ST.unit[t]++;const nx=focusSkill(t);changes.push("Unit mastered: "+SK[f].name+(nx?" → next up: "+SK[nx].name:" → all "+(t==="math"?"Math":"R&W")+" units done!"))}}
  const log={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),date:today(),ts:Date.now(),type:SES.type,label:SES.label,extra:SES.extra,minutes:mins,correct,total:a.length,fast:a.filter(x=>x.fast).length,answers:[...a,{skill:"_session",correct:true,review:true,fast:false,feel:SES.sessionFeel||null,comment:SES.comment||""}]};
  const st=streak()+(logs.some(l=>l.date===today())?0:1);
  app.innerHTML=`<section class="card today pop"><div class="kind">Session complete</div><h1>${correct} of ${a.length} correct</h1>
